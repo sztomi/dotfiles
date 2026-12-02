@@ -31,8 +31,12 @@ end)
 
 -- Fancy bar styling: match tab colors/font of the old retro look.
 config.window_frame = {
-  font = wezterm.font('Berkeley Mono'),
-  font_size = 13.5,
+  -- Narrow font for tab titles; Berkeley Mono supplies the nerd-font icons.
+  font = wezterm.font_with_fallback {
+    { family = 'Iosevka', weight = 'Bold' },
+    'Berkeley Mono',
+  },
+  font_size = 14,
   active_titlebar_bg = '#3e4451',
   inactive_titlebar_bg = '#3e4451',
 }
@@ -232,25 +236,38 @@ local function tab_needs_attention(tab)
   return false
 end
 
+-- Deterministic pastel color from a string (djb2 hash -> hue).
+local function pastel(key, active)
+  local h = 5381
+  for i = 1, #key do
+    h = (h * 33 + key:byte(i)) % 4294967296
+  end
+  local hue = (h % 360) / 360
+  local sat = active and 0.60 or 0.38
+  local lit = active and 0.82 or 0.64
+  local function f(n)
+    local k = (n + hue * 12) % 12
+    local a = sat * math.min(lit, 1 - lit)
+    return lit - a * math.max(-1, math.min(k - 3, 9 - k, 1))
+  end
+  return string.format('#%02x%02x%02x',
+    math.floor(f(0) * 255 + 0.5), math.floor(f(8) * 255 + 0.5), math.floor(f(4) * 255 + 0.5))
+end
+
 wezterm.on('format-tab-title', function(tab)
   local pane = tab.active_pane
   -- Concatenate title and process to ensure we catch the name regardless of shell interference
   local search_str = ((pane.title or "") .. " " .. (pane.foreground_process_name or "")):lower()
   
   -- 1. Defaults
-  local icon = wezterm.nerdfonts.fa_terminal
   local name = pane.foreground_process_name and pane.foreground_process_name:match("([^/\\]+)$") or "shell"
 
   -- 2. Rules
   if search_str:find("nvim") or search_str:find("vim") then
-    icon = wezterm.nerdfonts.custom_vim
     name = "nvim"
   elseif search_str:find("claude") then
-    -- md_robot (Material Design robot); cod_robot does not exist in wezterm's nerdfonts table
-    icon = wezterm.nerdfonts.md_robot
     name = "claude"
   elseif search_str:find("zsh") then
-    icon = wezterm.nerdfonts.dev_terminal
     name = "zsh"
   end
 
@@ -260,25 +277,42 @@ wezterm.on('format-tab-title', function(tab)
   end
 
   local number = string.format("  %d: ", tab.tab_index + 1)
-  local label = string.format("%s %s  ", icon, name)
+  local label = string.format("%s  ", name)
 
-  -- 3. Remote tabs get a distinct highlight color.
+  -- 3. Pastel tint derived from a stable key, so it survives restarts.
+  -- Key: manual title, else cwd folder name, else computed name.
+  local key = name
+  if tab.tab_title and #tab.tab_title > 0 then
+    key = tab.tab_title
+  else
+    local cwd = pane.current_working_dir
+    local path = cwd and (cwd.file_path or tostring(cwd))
+    local base = path and path:gsub('/+$', ''):match('([^/]+)$')
+    if base and #base > 0 then
+      key = base
+    end
+  end
+  local tint = pastel(key, tab.is_active)
+  local pastel_fg = '#2b2b3a'
+
+  -- Remote tabs get a link icon after the number; the background stays the pastel tint.
   -- Local panes report domain_name "local"; SSH mux domains report their name (e.g. "mamut").
   local is_remote = pane.domain_name and pane.domain_name ~= "local"
-  local items = {}
   if is_remote then
-    local bg = tab.is_active and '#c08866' or '#8f6650' -- amber/rust = remote
-    table.insert(items, { Background = { Color = bg } })
-    table.insert(items, { Foreground = { Color = '#ffffff' } })
+    number = number .. wezterm.nerdfonts.md_link_variant .. " "
   end
-  table.insert(items, { Text = number })
+  local items = {
+    { Attribute = { Intensity = 'Bold' } },
+    { Background = { Color = tint } },
+    { Foreground = { Color = pastel_fg } },
+    { Text = number },
+  }
 
-  -- 4. Claude waiting for input: the label turns green, while the number keeps
-  -- the domain color so local/remote stays readable.
+  -- 4. Claude waiting for input: the label turns green, while the number cell
+  -- keeps the pastel tint and remote icon.
   if tab_needs_attention(tab) then
     table.insert(items, { Background = { Color = '#2f8a57' } }) -- green = needs input
     table.insert(items, { Foreground = { Color = '#ffffff' } })
-    label = string.format("%s %s %s  ", icon, name, wezterm.nerdfonts.md_bell_ring)
   end
   table.insert(items, { Text = label })
 
