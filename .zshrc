@@ -146,3 +146,7 @@ source $HOME/.config/broot/launcher/bash/br
 [[ ! -r '/Users/tamas/.opam/opam-init/init.zsh' ]] || source '/Users/tamas/.opam/opam-init/init.zsh' > /dev/null 2> /dev/null
 # END opam configuration
 
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/tamas/.local/bin:$PATH"

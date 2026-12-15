@@ -4,3 +4,8 @@ export DOCKER_BUILDKIT=1
 if [[ -x /opt/homebrew/bin/brew ]]; then
     eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
+
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/tamas/.local/bin:$PATH"
