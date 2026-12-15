@@ -41,12 +41,35 @@
     "editor.semanticTokenColorCustomizations": {
         "enabled": true,
         "rules": {
+            "*": { "bold": false, "italic": false },
+            "*.declaration": { "bold": false, "italic": false },
+            "class": { "bold": false, "italic": false },
+            "function": { "bold": false, "italic": false },
+            "method": { "bold": false, "italic": false },
+            "selfParameter": { "bold": false, "italic": false },
+            "clsParameter": { "bold": false, "italic": false },
+            "parameter": { "bold": false, "italic": false },
             "*.mutable": {
                 "underline": false,
             }
         }
     },
-    "workbench.colorTheme": "Dayfox",
+    "editor.tokenColorCustomizations": {
+        "textMateRules": [
+            {
+                "scope": ["comment", "punctuation.definition.comment", "keyword", "storage",
+                          "variable.language", "variable.parameter", "variable.function",
+                          "meta.function-call", "meta.function.parameters", "meta.type",
+                          "meta.use.php", "entity.name", "support", "constant", "string", "markup",
+                          "text.html.basic entity.other.attribute-name",
+                          "tag.decorator.js entity.name.tag.js",
+                          "tag.decorator.js punctuation.definition.tag.js"],
+                "settings": { "fontStyle": "" }
+            }
+        ]
+    },
+    "workbench.editor.enablePreview": false,
+    "workbench.colorTheme": "Monokai Pro Light",
     "editor.bracketPairColorization.enabled": false,
     "editor.guides.bracketPairsHorizontal": false,
     "diffEditor.ignoreTrimWhitespace": false,
