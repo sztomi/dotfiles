@@ -32,14 +32,14 @@ fi
 
 eval "$(pyenv init -)"
 
-PYTHON_VERSION=3.9.18
+PYTHON_VERSION=3.12.16
 
 if ! [[ $(pyenv versions | grep $PYTHON_VERSION ) ]]; then
   echo "Installing python $PYTHON_VERSION"
-  pyenv install 3.9.18
+  pyenv install "$PYTHON_VERSION"
 fi
 
-pyenv global 3.9.18
+pyenv global "$PYTHON_VERSION"
 
 if ! [[ -f /usr/local/bin/bash ]]; then
   brew install bash
