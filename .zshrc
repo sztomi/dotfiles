@@ -116,7 +116,7 @@ fi
 
 #source $HOME/.zsh_functions
 
-source $HOME/.nx.zsh
+[[ -f $HOME/.nx.zsh ]] && source $HOME/.nx.zsh
 
 if [ -z "$SSH_AUTH_SOCK" ]; then
     eval $(ssh-agent -s) > /dev/null
@@ -135,7 +135,7 @@ elif command -v mcfly >/dev/null; then
     eval "$(mcfly init zsh)"
 fi
 
-source $HOME/.config/broot/launcher/bash/br
+[[ -f $HOME/.config/broot/launcher/bash/br ]] && source $HOME/.config/broot/launcher/bash/br
 
 
 # BEGIN opam configuration
@@ -150,3 +150,5 @@ source $HOME/.config/broot/launcher/bash/br
 
 # Added by Antigravity CLI installer
 export PATH="/Users/tamas/.local/bin:$PATH"
+
+source /Users/tamas/.config/broot/launcher/bash/br
